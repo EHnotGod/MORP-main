@@ -1,0 +1,1 @@
+Use zotero-mcp to read all items in my Zotero library and generate allpapers.md. Group papers by Zotero collections, with each collection as a “## Collection Name” heading and each paper as “- Paper title — one English sentence (50–100 words) summary”. Only read abstracts (no full text). Output only the final markdown content.

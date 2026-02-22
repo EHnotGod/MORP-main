@@ -1,0 +1,837 @@
+\documentclass[12pt,a4paper]{article}
+
+%% ── Packages ────────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{abstract}
+\usepackage{xcolor}
+
+%% ── Title block ─────────────────────────────────────────────────────────────
+\title{%
+  \LARGE\bfseries Embodied Intelligence: Foundations, Advances,\\
+  and Open Challenges\\[0.6em]
+  \large A Comprehensive Review
+}
+
+\author{%
+  \textbf{[Author Names]}\\[0.3em]
+  \small\textit{[Institutional Affiliation]}\\
+  \small\texttt{[contact@email.edu]}
+}
+
+\date{\small\today}
+
+%% ── Document ─────────────────────────────────────────────────────────────────
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+%% ── Abstract ─────────────────────────────────────────────────────────────────
+\begin{abstract}
+\noindent
+Embodied intelligence refers to the paradigm in which cognitive capabilities
+arise from, and are inseparable from, the physical interaction of an agent
+with its environment.  Unlike disembodied, purely symbolic approaches to
+artificial intelligence, embodied systems learn through perception, action,
+and sensorimotor feedback loops.  This review surveys the theoretical
+underpinnings, algorithmic advances, hardware developments, and benchmark
+ecosystems that constitute the modern embodied intelligence landscape.  We
+trace the field from its philosophical and biological roots through classical
+robotics and reactive architectures, to contemporary deep reinforcement
+learning, foundation models, and sim-to-real transfer methods.  Special
+attention is given to the integration of large language models and vision--
+language models as high-level planners for embodied agents.  We discuss
+open challenges in sample efficiency, robustness, safety, and generalisation,
+and outline promising research directions toward the next generation of
+intelligent physical systems.
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} embodied intelligence, embodied AI, robot learning,
+sim-to-real transfer, reinforcement learning, foundation models, sensorimotor
+integration, cognitive robotics.
+
+\tableofcontents
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:introduction}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+The question of whether intelligence can exist without a body has occupied
+philosophers, biologists, and engineers for decades.  The hypothesis that
+mind and action are tightly coupled, often attributed to Merleau-Ponty's
+phenomenology of perception~\cite{merleau1945phenomenologie} and later
+formalised by Brooks in the \emph{nouvelle AI} movement~\cite{brooks1991intelligence},
+stands in direct contrast to the classical view of cognition as a process
+of symbol manipulation independent of physical substrate.
+
+The last decade has seen a dramatic convergence of robotic hardware, deep
+learning, and large-scale simulation that makes it feasible to tackle problems
+once considered intractable: dexterous manipulation, legged locomotion over
+unstructured terrain, real-time language-guided navigation, and open-world
+task planning.  Simultaneously, large language models (LLMs) and
+vision--language models (VLMs) trained on Internet-scale data are being
+grounded in physical agents, giving rise to a new generation of embodied
+foundation models.
+
+This paper is structured as follows.  Section~\ref{sec:background} reviews
+the conceptual and biological background of embodied intelligence.
+Section~\ref{sec:learning} surveys core learning paradigms.
+Section~\ref{sec:perception} addresses perception and multimodal integration.
+Section~\ref{sec:planning} covers planning and reasoning.
+Section~\ref{sec:simtoreal} discusses simulation and sim-to-real transfer.
+Section~\ref{sec:foundation} examines the emerging role of foundation models.
+Section~\ref{sec:applications} surveys key application domains.
+Section~\ref{sec:challenges} identifies open challenges, and
+Section~\ref{sec:conclusion} concludes with a research outlook.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Conceptual and Biological Foundations}
+\label{sec:background}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{The Embodiment Hypothesis}
+
+The \emph{embodiment hypothesis} posits that intelligence is not a
+disembodied faculty but an emergent property of the dynamic coupling between
+an organism (or robot) and its environment~\cite{wilson2002six}.  Three
+related ideas underpin this view:
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Situatedness.}  Behaviour is shaped by the agent's current
+    physical situation rather than by pre-computed world models alone.
+  \item \textbf{Morphological computation.}  The body itself offloads
+    computation: passive-dynamic walkers exploit mechanics to achieve gait
+    without explicit control~\cite{mcgeer1990passive}.
+  \item \textbf{Sensorimotor contingency.}  Perception is not passive
+    reception but an active process guided by motor exploration~\cite{oreagan2001sensorimotor}.
+\end{enumerate}
+
+\subsection{Biological Inspiration}
+
+Vertebrate motor control offers rich inspiration for embodied AI.  The
+cerebellum, comprising roughly $10^{11}$ neurons, implements forward and
+inverse models of limb dynamics, enabling predictive motor
+correction~\cite{wolpert1998internal}.  Mirror neuron systems, first
+discovered in macaque premotor cortex~\cite{rizzolatti1996premotor}, encode
+actions both when executed and when observed, pointing to a deep link between
+action and perception.  Insect locomotion---particularly in cockroaches and
+stick insects---demonstrates that robust six-legged walking can emerge from
+decentralised, reflex-based control with minimal centralised
+coordination~\cite{cruse1998neural}.
+
+These biological findings have directly inspired proportional--integral--
+derivative (PID) motor controllers, central pattern generators (CPGs) for
+rhythmic locomotion, and adaptive resonance theory (ART) networks for
+real-time sensorimotor learning.
+
+\subsection{Historical AI Perspectives}
+
+Early AI pursued disembodied reasoning: the General Problem Solver
+(GPS)~\cite{newell1959gps} and STRIPS~\cite{fikes1971strips} operated on
+symbolic representations divorced from perception.  Brooks's subsumption
+architecture~\cite{brooks1986robust} was a deliberate revolt against this
+tradition, demonstrating that reactive, layered control produced surprisingly
+capable mobile behaviour without explicit world models.  Subsequent
+developments---including behaviour-based robotics~\cite{arkin1998behavior}
+and dynamic systems theory~\cite{thelen1994dynamic}---expanded the
+embodied paradigm before deep learning dramatically accelerated progress.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Learning Paradigms for Embodied Agents}
+\label{sec:learning}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Reinforcement Learning}
+
+Reinforcement learning (RL) formalises the agent--environment interaction as
+a Markov Decision Process (MDP) $\langle \mathcal{S}, \mathcal{A}, P, R,
+\gamma \rangle$, where $\mathcal{S}$ is the state space, $\mathcal{A}$ the
+action space, $P(s'|s,a)$ the transition dynamics, $R(s,a)$ the reward
+function, and $\gamma \in [0,1)$ a discount factor.  The agent seeks a policy
+$\pi^*$ maximising the expected discounted return
+\begin{equation}
+  \pi^* = \arg\max_\pi \; \mathbb{E}_\pi \!\left[
+    \sum_{t=0}^{\infty} \gamma^t R(s_t, a_t)
+  \right].
+\end{equation}
+
+Deep RL (DRL) uses neural networks to represent $\pi$ and/or the value
+function $V^\pi(s)$.  Seminal methods include Deep Q-Network
+(DQN)~\cite{mnih2015human}, Proximal Policy Optimisation
+(PPO)~\cite{schulman2017proximal}, and Soft Actor--Critic
+(SAC)~\cite{haarnoja2018soft}.  Model-based variants such as Dreamer~\cite{hafner2020dream}
+learn a latent world model for efficient planning.
+
+\subsection{Imitation Learning and Learning from Demonstration}
+
+Collecting reward signals in physical environments is laborious and
+potentially dangerous.  Imitation learning (IL) sidesteps this by training
+directly from expert demonstrations.  Behavioural cloning (BC) treats IL as
+supervised regression, while Inverse RL (IRL)~\cite{ng2000algorithms}
+recovers a reward function that rationalises observed behaviour.  Dataset
+Aggregation (DAgger)~\cite{ross2011reduction} addresses distribution shift
+by iteratively querying the expert during training.
+
+Diffusion-based policies such as Diffusion Policy~\cite{chi2023diffusion}
+model the action distribution as the reverse of a diffusion process,
+achieving high-quality multi-modal action generation from human
+demonstrations.
+
+\subsection{Self-Supervised and Contrastive Learning}
+
+Self-supervised learning (SSL) exploits the structure of unlabelled
+sensorimotor data.  Contrastive methods learn representations invariant to
+task-irrelevant variations; time-contrastive networks (TCN)~\cite{sermanet2018time}
+align video frames across viewpoints without labels.  Masked auto-encoding---
+extended to video (VideoMAE~\cite{tong2022videomae})---learns powerful
+features applicable to downstream embodied tasks.
+
+\subsection{Curriculum and Multi-Task Learning}
+
+Training on distributions of tasks of increasing complexity improves
+generalisation and prevents catastrophic forgetting~\cite{bengio2009curriculum}.
+Hindsight Experience Replay (HER)~\cite{andrychowicz2017hindsight} reframes
+failed trajectories as successful demonstrations for different goals,
+dramatically accelerating sparse-reward manipulation learning.  Multi-task
+learning and task-conditioned policies~\cite{yu2020meta} share representations
+across tasks and have shown rapid adaptation to novel objects and instructions.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Perception and Multimodal Sensing}
+\label{sec:perception}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Visual Perception}
+
+Convolutional neural networks (CNNs) and, more recently, vision transformers
+(ViT)~\cite{dosovitskiy2021image} provide powerful visual feature extractors
+for embodied agents.  3D scene understanding relies on point cloud processing
+(PointNet++~\cite{qi2017pointnet}), neural radiance fields
+(NeRF~\cite{mildenhall2020nerf}), and 3D Gaussian splatting for dense,
+differentiable scene representations suitable for downstream manipulation
+planning.
+
+\subsection{Tactile and Proprioceptive Sensing}
+
+High-resolution tactile sensors---such as GelSight~\cite{yuan2017gelsight}
+and uSkin---capture contact geometry and force distributions inaccessible to
+vision.  Integrating tactile feedback with visual and proprioceptive signals
+has enabled in-hand manipulation tasks, including cable routing and bolt
+insertion, at human-level dexterity~\cite{li2014localization}.
+
+\subsection{Multimodal Fusion}
+
+Late fusion, early fusion, and cross-attention mechanisms are used to combine
+visual, tactile, auditory, and linguistic modalities.  Cross-modal
+transformers~\cite{tsai2019multimodal} model inter-modal dependencies and
+have been adapted for robot manipulation with language
+instructions~\cite{shridhar2022cliport}.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Planning and High-Level Reasoning}
+\label{sec:planning}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Classical and Probabilistic Planning}
+
+STRIPS-style planners and PDDL-based systems remain competitive for
+structured environments with known object semantics.  Probabilistic planners
+such as POMDP solvers~\cite{kaelbling1998planning} handle partial
+observability and state estimation uncertainty, crucial in real-world
+deployments.
+
+\subsection{Hierarchical Reinforcement Learning}
+
+Hierarchical RL (HRL) decomposes long-horizon tasks into sub-goals.  Options
+framework~\cite{sutton1999between}, HIRO~\cite{nachum2018data}, and
+goal-conditioned hierarchies allow high-level controllers to issue sub-goals
+to low-level skill controllers, enabling manipulation sequences spanning
+tens of steps.
+
+\subsection{Task and Motion Planning}
+
+Task and Motion Planning (TAMP)~\cite{toussaint2018differentiable} integrates
+symbolic task planning with continuous motion planning, supporting complex
+manipulation sequences subject to geometric and kinematic constraints.
+Neural TAMP approaches learn feasibility functions from data to guide search,
+improving scalability over purely analytical methods.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Simulation Environments and Sim-to-Real Transfer}
+\label{sec:simtoreal}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Simulation Platforms}
+
+High-fidelity simulators are indispensable for safe, scalable training.
+Table~\ref{tab:simulators} summarises prominent platforms.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Prominent simulation environments for embodied intelligence research.}
+\label{tab:simulators}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Simulator} & \textbf{Physics Engine} & \textbf{Primary Domain} & \textbf{Reference} \\
+\midrule
+Isaac Gym / Isaac Lab & PhysX / Flex & Dexterous manipulation, locomotion & \cite{makoviychuk2021isaac} \\
+MuJoCo                & Custom       & Continuous control                & \cite{todorov2012mujoco}    \\
+PyBullet              & Bullet       & General robotics                  & \cite{coumans2021pybullet}  \\
+AI2-THOR              & Unity        & Household navigation              & \cite{kolve2017ai2}         \\
+Habitat 2.0           & Bullet       & Embodied navigation \& rearrangement & \cite{szot2021habitat}   \\
+Gibson / iGibson      & Bullet       & Interactive indoor scenes         & \cite{li2021igibson}        \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Domain Randomisation and Adaptation}
+
+Domain randomisation~\cite{tobin2017domain} perturbs simulation
+parameters---friction, mass, visual textures---at training time so that
+policies become robust to the reality gap.  System identification and
+adaptive control methods~\cite{yu2017preparing} estimate physical parameters
+online from real trajectories and adjust policy parameters accordingly.
+
+\subsection{Differentiable Simulation}
+
+Differentiable physics engines (DiffTaichi~\cite{hu2019difftaichi},
+Warp, Brax~\cite{freeman2021brax}) expose gradients through simulation
+steps, enabling gradient-based trajectory optimisation and policy learning
+that bypasses high-variance policy gradient estimates.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Foundation Models for Embodied Agents}
+\label{sec:foundation}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Language-Conditioned Policies}
+
+The ability of LLMs to interpret natural language instructions, decompose
+complex tasks, and generate code has been leveraged to build language-
+conditioned robot policies.  SayCan~\cite{ahn2022can} scores LLM-proposed
+action steps by learned affordance functions, grounding high-level plans in
+physical feasibility.  Code-as-Policies~\cite{liang2023code} prompts LLMs
+to write robot control code directly, demonstrating compositional
+generalisation across novel task descriptions.
+
+\subsection{Vision--Language--Action Models}
+
+Scaling transformers to jointly model visual observations, language
+instructions, and motor actions has produced Vision--Language--Action (VLA)
+models.  RT-1~\cite{brohan2022rt1} and RT-2~\cite{brohan2023rt2} train
+large transformer and VLM architectures on thousands of real robot
+demonstrations, achieving zero-shot generalisation to unseen objects and
+instructions.  $\pi_0$ (Pi Zero)~\cite{black2023pi0} introduces a flow
+matching objective over robot actions conditioned on a pre-trained VLM,
+achieving high-frequency, dexterous control.
+
+\subsection{World Models}
+
+Neural world models learn compact latent representations of environment
+dynamics and enable model-predictive planning.  Dreamer v3~\cite{hafner2023dreamer}
+learns a recurrent state-space model in latent space and trains an actor-
+critic entirely within imagined rollouts.  GAIA-1~\cite{wayve2023gaia} extends
+this paradigm to autonomous driving, generating realistic future video
+conditioned on actions and text.
+
+\subsection{Generalised Embodied Reasoning}
+
+Recent work explores whether foundation models can serve as generalist
+reasoners that adapt to novel robotic embodiments with minimal fine-tuning.
+UniPi~\cite{du2023unipi} casts planning as video generation; Voyager~\cite{wang2023voyager}
+uses GPT-4 as an open-ended curriculum designer within Minecraft,
+demonstrating continual skill acquisition in an embodied open world.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Application Domains}
+\label{sec:applications}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Dexterous Manipulation}
+
+OpenAI's Dactyl~\cite{openai2019solving} demonstrated that a multi-fingered
+robot hand could solve a Rubik's Cube using RL trained entirely in simulation
+with extensive domain randomisation.  More recent work in dexterous
+manipulation focuses on contact-rich assembly, in-hand re-orientation, and
+deformable object handling---tasks that require tight integration of
+vision, tactile sensing, and adaptive control.
+
+\subsection{Legged Locomotion}
+
+Deep RL has revolutionised legged locomotion. ANYmal~\cite{kumar2021rma}
+and Spot-based controllers trained with rapid motor adaptation (RMA) achieve
+robust walking on challenging outdoor terrain by learning to estimate
+environment parameters from proprioceptive history.  Bipedal and humanoid
+control---demonstrated by Cassie, Atlas, and Figure 01---pushes toward
+human-level agility and manipulation-while-walking.
+
+\subsection{Autonomous Navigation and Exploration}
+
+Embodied navigation benchmarks (PointGoal, ObjectGoal, REVERIE) challenge
+agents to navigate photorealistic indoor environments guided by language or
+goal images.  Modular approaches combining neural mapper + planner
+modules~\cite{chaplot2020neural} and end-to-end transformer policies both
+achieve state-of-the-art performance.  Semantic SLAM systems integrate
+NeRF-based representations for open-vocabulary scene understanding and
+re-localisation.
+
+\subsection{Social and Human--Robot Interaction}
+
+Embodied intelligence extends to social settings: service robots must
+interpret gestures, maintain social distances, take turns in conversation,
+and infer human intent.  Work on theory of mind in robots~\cite{rabinowitz2018machine}
+and affective computing~\cite{picard1997affective} addresses the cognitive
+and emotional dimensions of human--robot collaboration.
+
+\subsection{Surgical and Medical Robotics}
+
+Minimally invasive surgical robots (e.g., da Vinci, STAR) exploit
+embodied intelligence for fine-grained tissue manipulation under
+teleoperation and increasing autonomy.  Learning from surgical demonstrations
+and RL-based suturing agents represent emerging research
+directions~\cite{schwaner2021autonomous}.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Open Challenges}
+\label{sec:challenges}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+Despite remarkable progress, embodied intelligence faces fundamental
+unsolved challenges.
+
+\paragraph{Sample Efficiency.}
+Current DRL methods require millions of environment interactions to learn
+skills that infants acquire in hours.  Model-based RL, meta-learning, and
+curriculum strategies partially mitigate this, but sample complexity remains
+a central bottleneck, especially on real hardware.
+
+\paragraph{Generalisation and Robustness.}
+Policies trained on finite task distributions often fail catastrophically
+under distribution shift.  Few-shot adaptation, causal representation
+learning, and physics-informed inductive biases are promising avenues for
+more robust generalisation.
+
+\paragraph{Long-Horizon Reasoning.}
+Composing learned primitives into hour-long task plans while managing
+uncertainty and re-planning after failures remains an open problem.  The
+integration of LLM-based planners with reactive low-level controllers is
+active but nascent.
+
+\paragraph{Safety and Alignment.}
+Physical robots can cause harm.  Safe RL~\cite{garcia2015comprehensive},
+formal verification, and constrained optimisation methods are needed to
+provide safety guarantees.  Aligning robot objectives with nuanced human
+preferences---including ethical considerations---poses challenges beyond
+current reward engineering.
+
+\paragraph{Sim-to-Real Gap.}
+Despite domain randomisation and adaptive methods, transferring contact-
+rich manipulation and compliant behaviours remains difficult due to
+inaccuracies in simulated contact dynamics, deformable materials, and
+human-in-the-loop interactions.
+
+\paragraph{Scalable Hardware.}
+Achieving human-level dexterity requires actuators with high force density,
+compliance, and bandwidth.  Soft robotics and novel actuation technologies
+(pneumatic, shape-memory alloy, electrostatic) offer complementary
+characteristics but introduce new modelling challenges.
+
+\paragraph{Evaluation and Benchmarking.}
+Standardised benchmarks are essential but currently fragmented across
+embodiments, simulators, and task types.  Community efforts toward unified
+evaluation suites are needed to fairly compare methods and track progress.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Discussion and Future Directions}
+\label{sec:discussion}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+Several convergent trends suggest the trajectory of the field over the
+coming decade.
+
+\textbf{Scaling laws for embodied AI.}  Evidence is emerging that, as with
+language and vision models, increasing model capacity and demonstration data
+yields predictable performance improvements~\cite{brohan2022rt1}.  Large-
+scale robot learning consortia (e.g., Open X-Embodiment) aggregate data
+across platforms to train cross-embodiment generalist policies.
+
+\textbf{Neuro-symbolic integration.}  Combining the expressiveness of neural
+representations with the compositionality and interpretability of symbolic
+reasoning may address long-horizon planning and the need for
+sample-efficient learning from prior knowledge.
+
+\textbf{Continual and lifelong learning.}  Deployed robots must adapt
+continuously without forgetting previous skills.  Elastic Weight
+Consolidation (EWC)~\cite{kirkpatrick2017overcoming}, progressive neural
+networks, and memory-augmented architectures are promising starting points.
+
+\textbf{Human--robot co-evolution.}  Future embodied agents will be
+designed in tandem with the humans who use them, adapting to individual
+preferences, cognitive styles, and physical needs---particularly in
+assistive and eldercare contexts.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+Embodied intelligence has matured from a philosophical conjecture into a
+vibrant, engineering-driven research programme with concrete achievements in
+manipulation, locomotion, navigation, and human--robot interaction.  The
+integration of deep learning, large-scale simulation, and foundation models
+is rapidly closing the gap between laboratory demonstrations and deployable
+systems.  Nevertheless, significant challenges in sample efficiency,
+generalisation, safety, and long-horizon reasoning demand sustained
+interdisciplinary effort spanning robotics, machine learning, neuroscience,
+and cognitive science.  The coming decade promises systems that are not
+merely capable of isolated skills but exhibit the contextual adaptability
+that has long been the hallmark of biological intelligence.
+
+%% ═══════════════════════════════════════════════════════════════════════════
+%% Bibliography
+%% ═══════════════════════════════════════════════════════════════════════════
+\bibliographystyle{plain}
+
+\begin{thebibliography}{99}
+
+\bibitem{ahn2022can}
+M.~Ahn, A.~Brohan, N.~Brown, \emph{et al.}
+\newblock Do As I Can, Not As I Say: Grounding Language in Robotic Affordances.
+\newblock \emph{arXiv:2204.01691}, 2022.
+
+\bibitem{andrychowicz2017hindsight}
+M.~Andrychowicz, F.~Wolski, A.~Ray, \emph{et al.}
+\newblock Hindsight Experience Replay.
+\newblock In \emph{NeurIPS}, 2017.
+
+\bibitem{arkin1998behavior}
+R.~C. Arkin.
+\newblock \emph{Behavior-Based Robotics}.
+\newblock MIT Press, 1998.
+
+\bibitem{bengio2009curriculum}
+Y.~Bengio, J.~Louradour, R.~Collobert, and J.~Weston.
+\newblock Curriculum Learning.
+\newblock In \emph{ICML}, 2009.
+
+\bibitem{black2023pi0}
+K.~Black, N.~Brown, D.~Driess, \emph{et al.}
+\newblock $\pi_0$: A Vision-Language-Action Flow Model for General Robot Control.
+\newblock \emph{arXiv:2410.24164}, 2024.
+
+\bibitem{brohan2022rt1}
+A.~Brohan, N.~Brown, J.~Carbajal, \emph{et al.}
+\newblock RT-1: Robotics Transformer for Real-World Control at Scale.
+\newblock In \emph{RSS}, 2023.
+
+\bibitem{brohan2023rt2}
+A.~Brohan, N.~Brown, J.~Carbajal, \emph{et al.}
+\newblock RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control.
+\newblock In \emph{CoRL}, 2023.
+
+\bibitem{brooks1986robust}
+R.~A. Brooks.
+\newblock A Robust Layered Control System for a Mobile Robot.
+\newblock \emph{IEEE Journal on Robotics and Automation}, 2(1):14--23, 1986.
+
+\bibitem{brooks1991intelligence}
+R.~A. Brooks.
+\newblock Intelligence Without Representation.
+\newblock \emph{Artificial Intelligence}, 47(1--3):139--159, 1991.
+
+\bibitem{chaplot2020neural}
+D.~S. Chaplot, D.~Gandhi, S.~Gupta, A.~Gupta, and R.~Salakhutdinov.
+\newblock Object Goal Navigation using Goal-Oriented Semantic Exploration.
+\newblock In \emph{NeurIPS}, 2020.
+
+\bibitem{chi2023diffusion}
+C.~Chi, S.~Feng, Y.~Du, \emph{et al.}
+\newblock Diffusion Policy: Visuomotor Policy Learning via Action Diffusion.
+\newblock In \emph{RSS}, 2023.
+
+\bibitem{coumans2021pybullet}
+E.~Coumans and Y.~Bai.
+\newblock PyBullet, a Python module for physics simulation.
+\newblock \texttt{http://pybullet.org}, 2016--2021.
+
+\bibitem{cruse1998neural}
+H.~Cruse, T.~Kindermann, M.~Schumm, J.~Dean, and J.~Schmitz.
+\newblock Walknet---a biologically inspired network to control six-legged walking.
+\newblock \emph{Neural Networks}, 11(7--8):1435--1447, 1998.
+
+\bibitem{dosovitskiy2021image}
+A.~Dosovitskiy, L.~Beyer, A.~Kolesnikov, \emph{et al.}
+\newblock An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem{du2023unipi}
+Y.~Du, M.~Yang, B.~Dai, \emph{et al.}
+\newblock Learning Universal Policies via Text-Guided Video Generation.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem{fikes1971strips}
+R.~E. Fikes and N.~J. Nilsson.
+\newblock STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving.
+\newblock \emph{Artificial Intelligence}, 2(3--4):189--208, 1971.
+
+\bibitem{freeman2021brax}
+C.~D. Freeman, E.~Frey, A.~Raichuk, S.~Girgin, I.~Mordatch, and O.~Bachem.
+\newblock Brax -- A Differentiable Physics Engine for Large Scale Rigid Body Simulation.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2021.
+
+\bibitem{garcia2015comprehensive}
+J.~Garcia and F.~Fernandez.
+\newblock A Comprehensive Survey on Safe Reinforcement Learning.
+\newblock \emph{Journal of Machine Learning Research}, 16:1437--1480, 2015.
+
+\bibitem{haarnoja2018soft}
+T.~Haarnoja, A.~Zhou, P.~Abbeel, and S.~Levine.
+\newblock Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning.
+\newblock In \emph{ICML}, 2018.
+
+\bibitem{hafner2020dream}
+D.~Hafner, T.~Lillicrap, J.~Ba, and M.~Norouzi.
+\newblock Dream to Control: Learning Behaviors by Latent Imagination.
+\newblock In \emph{ICLR}, 2020.
+
+\bibitem{hafner2023dreamer}
+D.~Hafner, J.~Lillicrap, I.~Fischer, \emph{et al.}
+\newblock Mastering Diverse Domains through World Models.
+\newblock \emph{arXiv:2301.04104}, 2023.
+
+\bibitem{hu2019difftaichi}
+Y.~Hu, J.~Liu, A.~Spielberg, \emph{et al.}
+\newblock DiffTaichi: Differentiable Programming for Physical Simulation.
+\newblock In \emph{ICLR}, 2020.
+
+\bibitem{kaelbling1998planning}
+L.~P. Kaelbling, M.~L. Littman, and A.~R. Cassandra.
+\newblock Planning and Acting in Partially Observable Stochastic Domains.
+\newblock \emph{Artificial Intelligence}, 101(1--2):99--134, 1998.
+
+\bibitem{kirkpatrick2017overcoming}
+J.~Kirkpatrick, R.~Pascanu, N.~Rabinowitz, \emph{et al.}
+\newblock Overcoming Catastrophic Forgetting in Neural Networks.
+\newblock \emph{PNAS}, 114(13):3521--3526, 2017.
+
+\bibitem{kolve2017ai2}
+E.~Kolve, R.~Mottaghi, W.~Han, \emph{et al.}
+\newblock AI2-THOR: An Interactive 3D Environment for Visual AI.
+\newblock \emph{arXiv:1712.05474}, 2017.
+
+\bibitem{kumar2021rma}
+A.~Kumar, Z.~Fu, D.~Pathak, and J.~Malik.
+\newblock RMA: Rapid Motor Adaptation for Legged Robots.
+\newblock In \emph{RSS}, 2021.
+
+\bibitem{li2021igibson}
+C.~Li, F.~Xia, R.~Mart{\'i}n-Mart{\'i}n, \emph{et al.}
+\newblock iGibson 2.0: Object-Centric Simulation for Robot Learning of Everyday Household Tasks.
+\newblock In \emph{CoRL}, 2021.
+
+\bibitem{li2014localization}
+R.~Li, R.~Platt, W.~Yuan, \emph{et al.}
+\newblock Localization and Manipulation of Small Parts Using GelSight Tactile Sensing.
+\newblock In \emph{IROS}, 2014.
+
+\bibitem{liang2023code}
+J.~Liang, W.~Huang, F.~Xia, \emph{et al.}
+\newblock Code as Policies: Language Model Programs for Embodied Control.
+\newblock In \emph{ICRA}, 2023.
+
+\bibitem{makoviychuk2021isaac}
+V.~Makoviychuk, L.~Wawrzyniak, Y.~Guo, \emph{et al.}
+\newblock Isaac Gym: High Performance GPU-Based Physics Simulation for Robot Learning.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2021.
+
+\bibitem{mcgeer1990passive}
+T.~McGeer.
+\newblock Passive Dynamic Walking.
+\newblock \emph{International Journal of Robotics Research}, 9(2):62--82, 1990.
+
+\bibitem{merleau1945phenomenologie}
+M.~Merleau-Ponty.
+\newblock \emph{Ph{\'e}nom{\'e}nologie de la Perception}.
+\newblock Gallimard, Paris, 1945.
+
+\bibitem{mildenhall2020nerf}
+B.~Mildenhall, P.~P. Srinivasan, M.~Tancik, \emph{et al.}
+\newblock NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis.
+\newblock In \emph{ECCV}, 2020.
+
+\bibitem{mnih2015human}
+V.~Mnih, K.~Kavukcuoglu, D.~Silver, \emph{et al.}
+\newblock Human-level Control through Deep Reinforcement Learning.
+\newblock \emph{Nature}, 518(7540):529--533, 2015.
+
+\bibitem{nachum2018data}
+O.~Nachum, S.~S. Gu, H.~Lee, and S.~Levine.
+\newblock Data-Efficient Hierarchical Reinforcement Learning.
+\newblock In \emph{NeurIPS}, 2018.
+
+\bibitem{newell1959gps}
+A.~Newell, J.~C. Shaw, and H.~A. Simon.
+\newblock Report on a General Problem Solving Program.
+\newblock In \emph{IFIP Congress}, 1959.
+
+\bibitem{ng2000algorithms}
+A.~Y. Ng and S.~J. Russell.
+\newblock Algorithms for Inverse Reinforcement Learning.
+\newblock In \emph{ICML}, 2000.
+
+\bibitem{openai2019solving}
+OpenAI.
+\newblock Solving Rubik's Cube with a Robot Hand.
+\newblock \emph{arXiv:1910.07113}, 2019.
+
+\bibitem{oreagan2001sensorimotor}
+J.~K. O'Regan and A.~No{\"e}.
+\newblock A Sensorimotor Account of Vision and Visual Consciousness.
+\newblock \emph{Behavioral and Brain Sciences}, 24(5):939--973, 2001.
+
+\bibitem{picard1997affective}
+R.~W. Picard.
+\newblock \emph{Affective Computing}.
+\newblock MIT Press, 1997.
+
+\bibitem{qi2017pointnet}
+C.~R. Qi, L.~Yi, H.~Su, and L.~J. Guibas.
+\newblock PointNet++: Deep Hierarchical Feature Learning on Point Sets in a Metric Space.
+\newblock In \emph{NeurIPS}, 2017.
+
+\bibitem{rabinowitz2018machine}
+N.~Rabinowitz, F.~Perbet, H.~F. Song, \emph{et al.}
+\newblock Machine Theory of Mind.
+\newblock In \emph{ICML}, 2018.
+
+\bibitem{rizzolatti1996premotor}
+G.~Rizzolatti, L.~Fadiga, V.~Gallese, and L.~Fogassi.
+\newblock Premotor Cortex and the Recognition of Motor Actions.
+\newblock \emph{Cognitive Brain Research}, 3(2):131--141, 1996.
+
+\bibitem{ross2011reduction}
+S.~Ross, G.~J. Gordon, and D.~Bagnell.
+\newblock A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning.
+\newblock In \emph{AISTATS}, 2011.
+
+\bibitem{schulman2017proximal}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov.
+\newblock Proximal Policy Optimization Algorithms.
+\newblock \emph{arXiv:1707.06347}, 2017.
+
+\bibitem{schwaner2021autonomous}
+M.~J. Schwaner, D.~Q. Cao, M.~Balicki, \emph{et al.}
+\newblock Autonomous Bi-Manual Surgical Suturing with the Largest Needle Used in Robotics.
+\newblock In \emph{ICRA}, 2021.
+
+\bibitem{sermanet2018time}
+P.~Sermanet, C.~Lynch, Y.~Chebotar, \emph{et al.}
+\newblock Time-Contrastive Networks: Self-Supervised Learning from Video.
+\newblock In \emph{ICRA}, 2018.
+
+\bibitem{shridhar2022cliport}
+M.~Shridhar, L.~Manuelli, and D.~Fox.
+\newblock CLIPort: What and Where Pathways for Robotic Manipulation.
+\newblock In \emph{CoRL}, 2022.
+
+\bibitem{sutton1999between}
+R.~S. Sutton, D.~Precup, and S.~Singh.
+\newblock Between MDPs and Semi-MDPs: A Framework for Temporal Abstraction in Reinforcement Learning.
+\newblock \emph{Artificial Intelligence}, 112(1--2):181--211, 1999.
+
+\bibitem{szot2021habitat}
+A.~Szot, A.~Clegg, E.~Undersander, \emph{et al.}
+\newblock Habitat 2.0: Training Home Assistants to Rearrange their Habitat.
+\newblock In \emph{NeurIPS}, 2021.
+
+\bibitem{thelen1994dynamic}
+E.~Thelen and L.~B. Smith.
+\newblock \emph{A Dynamic Systems Approach to the Development of Cognition and Action}.
+\newblock MIT Press, 1994.
+
+\bibitem{tobin2017domain}
+J.~Tobin, R.~Fong, A.~Ray, \emph{et al.}
+\newblock Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World.
+\newblock In \emph{IROS}, 2017.
+
+\bibitem{todorov2012mujoco}
+E.~Todorov, T.~Erez, and Y.~Tassa.
+\newblock MuJoCo: A Physics Engine for Model-Based Control.
+\newblock In \emph{IROS}, 2012.
+
+\bibitem{tong2022videomae}
+Z.~Tong, Y.~Song, J.~Wang, and L.~Wang.
+\newblock VideoMAE: Masked Autoencoders are Data-Efficient Learners for Self-Supervised Video Pre-Training.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem{toussaint2018differentiable}
+M.~Toussaint.
+\newblock Differentiable Physics and Stable Modes for Tool-Use and Manipulation Planning.
+\newblock In \emph{RSS}, 2018.
+
+\bibitem{tsai2019multimodal}
+Y.~H. Tsai, S.~Bai, P.~P. Liang, \emph{et al.}
+\newblock Multimodal Transformer for Unaligned Multimodal Language Sequences.
+\newblock In \emph{ACL}, 2019.
+
+\bibitem{wang2023voyager}
+G.~Wang, Y.~Xie, Y.~Jiang, \emph{et al.}
+\newblock Voyager: An Open-Ended Embodied Agent with Large Language Models.
+\newblock \emph{arXiv:2305.16291}, 2023.
+
+\bibitem{wayve2023gaia}
+Wayve.
+\newblock GAIA-1: A Generative World Model for Autonomous Driving.
+\newblock \emph{arXiv:2309.17080}, 2023.
+
+\bibitem{wilson2002six}
+M.~Wilson.
+\newblock Six Views of Embodied Cognition.
+\newblock \emph{Psychonomic Bulletin \& Review}, 9(4):625--636, 2002.
+
+\bibitem{wolpert1998internal}
+D.~M. Wolpert and M.~Kawato.
+\newblock Multiple Paired Forward and Inverse Models for Motor Control.
+\newblock \emph{Neural Networks}, 11(7--8):1317--1329, 1998.
+
+\bibitem{yu2017preparing}
+W.~Yu, J.~Tan, C.~K. Liu, and G.~Turk.
+\newblock Preparing for the Unknown: Learning a Universal Policy with Online System Identification.
+\newblock In \emph{RSS}, 2017.
+
+\bibitem{yu2020meta}
+T.~Yu, D.~Quillen, Z.~He, \emph{et al.}
+\newblock Meta-World: A Benchmark and Evaluation for Multi-Task and Meta Reinforcement Learning.
+\newblock In \emph{CoRL}, 2020.
+
+\bibitem{yuan2017gelsight}
+W.~Yuan, S.~Dong, and E.~H. Adelson.
+\newblock GelSight: High-Resolution Robot Tactile Sensors for Estimating Geometry and Force.
+\newblock \emph{Sensors}, 17(12):2762, 2017.
+
+\end{thebibliography}
+
+\end{document}
