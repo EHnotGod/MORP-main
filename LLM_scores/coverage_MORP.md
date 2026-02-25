@@ -32,4 +32,4 @@ Reason: Exceptionally insightful treatment of open challenges with critical asse
 
 Chapter 9: Conclusion
 Score: 7
-Reason: 有效总结了六层框架和主要进展，讨论了商业部署与监管框架进展。但篇幅相对简洁，对未来方向的具体展望略显有限。
+Reason: Effectively recaps the six-layer framework and key advances, and briefly addresses commercial deployment and regulatory developments. However, the section is relatively concise and offers limited concrete outlook on future directions, functioning more as a closing recap than a forward-looking synthesis.

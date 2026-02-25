@@ -184,9 +184,29 @@
 
 - Swin3D: A Pretrained Transformer Backbone for 3D Indoor Scene Understanding — This 3D Swin transformer enables efficient self-attention on sparse voxels with linear memory complexity, introducing generalized contextual relative positional embedding to capture irregularities of point signals, pre-trained on synthetic Structured3D dataset an order of magnitude larger than ScanNet, outperforming state-of-the-art with +2.3 mIoU improvement.
 
+- SeqAfford: Sequential 3D Affordance Reasoning via Multimodal Large Language Model — This work introduces the Sequential 3D Affordance Reasoning task extending traditional single-affordance paradigms to decompose complex user intentions into ordered segmentation maps, constructing a 180K instruction-point cloud pair benchmark and proposing SeqAfford that integrates 3D multimodal LLM with additional affordance segmentation abilities for reasoning with world knowledge and fine-grained grounding.
+
+- GREAT: Geometry-Intention Collaborative Inference for Open-Vocabulary 3D Object Affordance Grounding — This CVPR 2025 framework mines invariant geometry attributes and reasons analogically about potential interaction scenarios to form affordance knowledge, combining geometry and visual contents for open-vocabulary 3D affordance grounding, also introducing PIADv2, the largest 3D object affordance dataset to date.
+
+- EmbodiedSAM: Online Segment Any 3D Thing in Real Time — This ICLR 2025 Oral work leverages Segment Anything Model for real-time 3D instance segmentation in online streaming RGB-D settings, proposing a geometric-aware query lifting module to represent 2D SAM masks as 3D-aware queries iteratively refined by a dual-level decoder, achieving leading performance even compared with offline methods on ScanNet and other benchmarks.
+
+- OpenScan: A Benchmark for Generalized Open-Vocabulary 3D Scene Understanding — This AAAI 2026 work introduces the Generalized Open-Vocabulary 3D Scene Understanding task and OpenScan benchmark covering 3D object attributes across eight linguistic aspects including affordance, property, and material, revealing that current OV-3D methods struggle with abstract vocabularies beyond simple object classes.
+
+- MMScan: A Multi-Modal 3D Scene Dataset with Hierarchical Grounded Language Annotations — This work builds the largest multi-modal 3D scene dataset with 1.4M meta-annotated captions on 109K objects and 7.7K regions, constructed from top-down region-to-object logic covering spatial and attribute understanding, supporting hierarchical grounded 3D visual question answering and grounding benchmarks with over 3M diverse samples.
+
+- LLMI3D: MLLM-based 3D Perception from a Single 2D Image — This work addresses open-scenario 3D perception limitations of MLLMs through Spatial-Enhanced Local Feature Mining for better spatial feature extraction, 3D Query Token-Derived Info Decoding for geometric regression, and Geometry Projection-Based 3D Reasoning for camera focal length variation handling, developing LLMI3D with the IG3D fine-grained annotation dataset.
+
 ### Visual Language Navigation
 
 - Towards Long-Horizon Vision-Language Navigation: Platform, Benchmark and Method — This work proposes Long-Horizon Vision-Language Navigation task emphasizing long-term planning and decision consistency across consecutive subtasks, developing NavGen automated data generation platform constructing datasets with complex task structures and bidirectional multi-step correction mechanism, establishing comprehensive benchmark evaluating diverse aspects of LH-VLN capabilities.
+
+- NavCoT: Boosting LLM-Based Vision-and-Language Navigation via Learning Disentangled Reasoning — This TPAMI paper introduces the Navigational Chain-of-Thought strategy enabling LLMs to self-guide navigation decisions through parameter-efficient in-domain fine-tuning, where at each timestep the LLM acts as a world model to imagine next observations, selects the matching candidate, and determines action based on step-by-step reasoning, outperforming GPT-4-based approaches by ~7% on R2R.
+
+- DivScene: Towards Open-Vocabulary Object Navigation with Large Vision Language Models in Diverse Scenes — This EMNLP 2025 work introduces a large-scale dataset with 4,614 houses across 81 scene types and 5,707 target object kinds for open-vocabulary object navigation, finding current models fall short on this task, and demonstrating that fine-tuning LVLMs on BFS-generated shortest paths substantially improves navigation success rates.
+
+- FLAME: Learning to Navigate with Multimodal LLM in Urban Environments — This AAAI 2025 Oral paper introduces FLAMingo-Architected Embodied Agent for urban Vision-and-Language Navigation using a three-phase tuning technique for single perception, multiple perception, and end-to-end training, surpassing state-of-the-art methods by 7.3% task completion on the Touchdown dataset.
+
+- CoVLA: Comprehensive Vision-Language-Action Dataset for Autonomous Driving — This WACV 2025 paper introduces a large-scale dataset of 80+ hours of real-world driving video with automated trajectory and natural language annotation pipeline, investigating MLLM driving capabilities spanning vision, language, and action in diverse driving scenarios.
 
 ### Non-Visual Perception: Tactile
 
